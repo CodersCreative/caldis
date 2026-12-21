@@ -1,0 +1,43 @@
+import Tcp from std::net::tcp;
+import * from std::net::http;
+import Context from std::context;
+import Mutex from std::async;
+import * from values;
+
+const handler :=
+	fn(ctx : Context, request : HttpRequest) -> HttpError!HttpResponse => {
+		let body := request.body.split_consecutive(" ");
+		if body.len() < 1 =>
+			return ok(HttpResponse.new(HttpStatus.PartialContent, "No command found."));
+
+		match body as Command {
+			.Ok : .PING =>
+				return ok(HttpResponse.new(HttpStatus.Ok, "PONG")),
+			.Ok : let command => {
+				let store : Mutex:<Store> = try ctx.value("store") => panic("No store.");
+
+				store.update(fn(mut store : Store) -> Store => {
+					store.apply(command);
+					return store;
+				});
+
+				return ok(HttpResponse.new(HttpStatus.Ok, store.get() as! str));
+			},
+			.Err : let err =>
+				return ok(HttpResponse.new(HttpStatus.NotImplemented, err))
+		};
+	};
+
+const main := fn -> !null => {
+	let listener := try Tcp.listen("127.0.0.1", 6369);
+	print("listening on localhost:6369");
+
+	let store := Mutex:<Store>.new(Store.default());
+
+	Http.serve_concurrent(
+		Context.default().with_value("store", store),
+		listener,
+		handler,
+		ServeOptions.default()
+	);
+};

@@ -1,0 +1,34 @@
+import HashMap from std::collections;
+
+type Command := enum {
+	PING,
+	GET INCR : str,
+	SET : list:<str>
+};
+
+@overload("as") fn(body : list:<str>) -> str!Self => {
+	if body.len() < 1 => return err("No command found.");
+
+	match body[0]!.trim() {
+		"PING" => return ok(Command.PING),
+		"INCR" =>
+			return ok(Command.INCR : (try body[1] => return err("`INCR` requires a key")).trim()),
+		let err =>
+			return err("`" & err & "` is an invalid command or not yet implemented.")
+	};
+};
+
+@default
+type Store := struct { values : HashMap:<str, str> };
+
+impl Store {
+	const apply := fn(self : Self.mut, command : Command) -> str!null => {
+		// TODO
+		return ok(null);
+	};
+
+	const save := fn(self : Self) -> !null => {
+		// TODO
+		return ok(null);
+	};
+};

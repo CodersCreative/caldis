@@ -1,0 +1,16 @@
+no-std = false
+
+[package]
+name = "caldis"
+description = ""
+version = ""
+authors = []
+calibre = ""
+readme = ""
+homepage = ""
+src = ""
+repository = ""
+license = ""
+include = ""
+
+[vm]
